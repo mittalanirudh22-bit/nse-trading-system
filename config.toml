@@ -1,0 +1,51 @@
+# nse-carry configuration
+# All rates are decimals: 0.001 = 0.1%.  Edit the [broker] section to match your broker.
+
+[market]
+risk_free_rate = 0.055          # annual hurdle. 91-day T-bill was ~5.3-5.6% through 2026; update it
+min_days_to_expiry = 3          # annualising 1-2 day trades gives silly numbers
+max_days_to_expiry = 70         # covers near + next month
+min_oi_lots = 200               # futures open interest, in lots
+min_futures_turnover_cr = 5.0   # futures traded value for the day, Rs crore
+min_cash_turnover_cr = 5.0      # cash-market traded value for the day, Rs crore
+exclude_ban_list = true         # stocks in F&O ban can't take fresh positions
+lots_per_trade = 1              # fixed costs (brokerage caps, DP) are spread over this many lots
+
+[capital]
+futures_margin_pct = 0.20       # SPAN + exposure as a fraction of futures notional (varies by stock, ~15-40%)
+cash_margin_fraction = 0.50     # part of that margin you must post as cash; the rest is covered by
+                                # pledging the shares you bought. Use 1.0 if you don't pledge.
+
+[exit]
+mode = "square_off"             # "square_off": sell shares + buy back futures at expiry close
+                                # "physical":   let the future settle and deliver the shares
+
+[charges]                       # statutory charges, current as of Dec 2026
+stt_delivery = 0.001            # 0.1% on both buy and sell of delivery shares
+stt_futures_sell = 0.0005       # 0.05% on futures sell (raised from 0.02% on 1 Apr 2026)
+stt_physical_settlement = 0.001 # delivery rate applies when a stock future settles physically
+exchange_cash = 0.0000307       # NSE cash: Rs 307 per crore incl. IPFT (from 1 Mar 2026)
+exchange_futures = 0.0000183    # NSE futures: Rs 183 per crore incl. IPFT
+sebi_fee = 0.000001             # Rs 10 per crore
+stamp_delivery_buy = 0.00015    # 0.015% on delivery buy
+stamp_futures_buy = 0.00002     # 0.002% on futures buy
+gst = 0.18                      # on brokerage + exchange charges + SEBI fee
+
+[broker]                        # Angel One (checked Dec 2026; recheck if they revise pricing)
+delivery_brokerage_pct = 0.0    # zero brokerage on equity delivery
+delivery_brokerage_cap = 0.0
+futures_brokerage_pct = 1.0     # flat Rs 20 per executed F&O order (pct set high so the cap applies)
+futures_brokerage_cap = 20.0
+dp_charge_per_sell = 23.6       # Rs 20 + 18% GST per scrip when shares leave your demat
+physical_settlement_fee = 0.0
+
+[positions]
+file = "positions.csv"          # your hedged holdings: symbol, shares, short_lots
+target_extra_pct = 0.20         # you keep shares = lot + this much extra
+
+[dividends]
+auto_fetch = true               # pull upcoming ex-dates from NSE corporate actions
+manual_file = "dividends.csv"   # optional override: symbol,ex_date,amount
+tax_rate = 0.30                 # your slab rate; dividends are taxed as income
+adjustment_threshold = 0.05     # dividends >= this fraction of price are adjusted in the futures
+                                # contract by NSE, so they are NOT added to the carry

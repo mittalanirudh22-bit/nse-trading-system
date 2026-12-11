@@ -1,0 +1,6 @@
+# Your hedged positions. Copy this file to positions.csv and put in your own numbers.
+# shares = shares in your demat, short_lots = futures lots you are currently short (0 if booked)
+# positions.csv is git-ignored, so your real holdings never get pushed.
+symbol,shares,short_lots
+EXAMPLE1,1200,1
+EXAMPLE2,450,0

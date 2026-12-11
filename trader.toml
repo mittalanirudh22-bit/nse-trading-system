@@ -1,0 +1,44 @@
+# Trading system settings (python -m trader ...). Rupee amounts in Rs; rates as decimals (0.01 = 1%).
+# Angel One login details do NOT go here: they go in .env (see .env.example).
+
+[sleeves]                     # EXAMPLE amounts (Rs 20 lakh, split 40/40/12/8): set your own before `init`
+carry = 800000                # hedged shares + short futures (managed automatically)
+momentum = 800000             # monthly momentum shares (managed automatically)
+buffer = 240000               # liquid fund, outside the system: update with `set-value buffer <amount>`
+intraday = 160000             # not traded by the system: update with `set-value intraday <amount>`
+
+[trading]
+mode = "paper"                # "paper" simulates fills. Change to "live" only after a few weeks of paper runs.
+auto_confirm_live = false     # true lets the scheduled 9:25 am run place live orders without you typing YES
+max_order_value = 1200000     # no single order above this (a carry lot of shares can be Rs 5-10 lakh)
+max_orders_per_run = 40
+max_turnover_per_run = 3000000
+price_collar_pct = 0.01       # never more than 1% away from the last traded price
+max_spread_pct = 0.005        # skip if bid-ask spread is wider than 0.5%
+limit_buffer_pct = 0.001      # marketable limit orders: ask +0.1% to buy, bid -0.1% to sell
+fill_wait_seconds = 45        # wait this long, then re-price at the new quote
+max_reprices = 3              # then cancel what's left
+orders_per_second = 2         # well under the 10/second retail limit
+
+[momentum]
+holdings = 20                 # Rs 40,000 each on the example Rs 8 lakh sleeve
+keep_rank = 40                # keep a holding while it stays in the top 40
+lookbacks = [126, 252]        # 6 and 12 months, each divided by its volatility
+min_history_days = 260
+min_turnover_cr = 25          # 20-day average traded value, Rs crore
+min_price = 50
+trend_ma_days = 100           # in the market only while NIFTY closes above its 100-day average
+filter_band = 0.0             # e.g. 0.005 needs a 0.5% move through the average to switch (fewer whipsaws)
+
+[carry]
+carry_config = "config.toml"  # the screener's own settings: costs, T-bill hurdle, liquidity filters
+max_positions = 3
+min_excess_entry = 0.02       # new entry only if it beats the T-bill by 2%+ a year (curve-checked)
+min_days_entry = 15
+min_excess_roll = 0.0         # roll at expiry if the roll still beats the T-bill, else exit both legs
+roll_window_days = 4          # act when the near contract is 4 or fewer calendar days from expiry
+use_live_quotes = true        # re-check every entry at live bid/ask before placing it
+
+[paths]
+data_dir = "data/trader"
+output_dir = "output/trader"

@@ -1,0 +1,3 @@
+# Optional: dividends the NSE feed misses, or corrections. Overrides NSE for the same symbol + ex-date.
+# amount is Rs per share. Leave this file with just the header if you have nothing to add.
+symbol,ex_date,amount

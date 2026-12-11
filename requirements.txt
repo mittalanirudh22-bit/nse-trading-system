@@ -1,0 +1,10 @@
+pandas>=1.5
+numpy>=1.23
+requests>=2.28
+tomli>=2.0; python_version < "3.11"
+# trading system (python -m trader)
+smartapi-python>=1.5.5
+pyotp>=2.9
+logzero>=1.7
+websocket-client>=1.6
+pycryptodome>=3.20
